@@ -10,6 +10,14 @@ abstract class PaginaInicialControllerBase with Store{
   @observable
   List<PokemonModel> listPokemon = [];
 
+  @observable
+  bool gridView = true;
+
+  @action
+  void mudarVisualizacao (){
+    gridView = !gridView;
+  }
+
   Future<void> getPokeList () async {
     try{
       Map dados = await Request.getRequest(
@@ -23,7 +31,6 @@ abstract class PaginaInicialControllerBase with Store{
         listPokemon.add(PokemonModel.fromJson(pokeinfo));
       }      
     }catch(e){
-      print("Erro ao buscar lista de pokemons: $e");
       listPokemon = [];
     }
 

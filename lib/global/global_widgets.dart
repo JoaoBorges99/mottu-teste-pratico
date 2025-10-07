@@ -1,89 +1,78 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mottu_teste_pratico/model/pokemon_model.dart';
 
 class GlobalWidget {
 
-
-  static Widget cardPokeGrid ({required PokemonModel pokemon}) {
+  static Widget cardPokeGrid ({required PokemonModel pokemon, required VoidCallback onTap}) {
     return GestureDetector(
-      onTap: () {
-        // Ação ao clicar no card
-      },
-      child: Container(
-        constraints: const BoxConstraints(
-          maxHeight: 150,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 120,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  "✅",
-                  style: const TextStyle(fontSize: 64),
-                ),
+      onTap: onTap,
+      child: Card(
+        child: GridTile(
+          header: Container(
+            padding: EdgeInsets.all(8),
+            alignment: Alignment.topRight,
+            child: Observer(
+              builder: (_) => IconButton(
+                onPressed: () => pokemon.addRemoveFavorito(),
+                icon: Icon(pokemon.favorito ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined),
+                color: Colors.blue,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  tituloDescricao(
-                    texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
-                    cores: pokeTypoColor(tipo: pokemon.pokeType),
-                  ),
-                  const SizedBox(height: 8),
-                  Chip(label: Text('Peso: ${pokemon.pokePeso} \t Altura: ${pokemon.pokeAltura}')),
-                  
-                  // Container(
-                  //   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  //   decoration: BoxDecoration(
-                  //     color: Colors.purple.shade100,
-                  //     borderRadius: BorderRadius.circular(12),
-                  //   ),
-                  //   child: Text(
-                  //     pokemon.pokeType,
-                  //     style: TextStyle(
-                  //       fontSize: 11,
-                  //       color: Colors.purple.shade800,
-                  //       fontWeight: FontWeight.w600,
-                  //     ),
-                  //   ),
-                  // ),
-                ],
-              ),
+          ),
+          footer: Container(
+            padding: EdgeInsets.all(5),
+            color: Colors.black,
+            child: tituloDescricao(
+              texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
+              cores: pokeTypeColor(tipo: pokemon.pokeType),
             ),
-          ],
+          ),
+          child: imagemCard(pokemon: pokemon, formatoMoldura: BoxShape.rectangle),
         ),
       ),
     );
   }
 
-  static Widget cardPokeList (){
-    return Container();
+  static Widget cardPokeList ({required PokemonModel pokemon, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withValues(alpha: 0.1),
+              spreadRadius: 1,
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),      
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              ClipOval(
+                child: imagemCard(pokemon: pokemon, tamanho: 75, formatoMoldura: BoxShape.circle),
+              ),
+              
+              const SizedBox(width: 16),
+      
+              tituloDescricao(
+                texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
+                cores: pokeTypeColor(tipo: pokemon.pokeType),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
-
-  static List<Color> pokeTypoColor ({required String tipo}){
+  static List<Color> pokeTypeColor ({required String tipo}){
     switch(tipo.toLowerCase()){
       case 'grass' : return [Color.fromARGB(255, 14, 226, 7), Color.fromARGB(255, 50, 179, 25)];
       case 'fire' : return [Color.fromARGB(255, 235, 22, 22), Color.fromARGB(255, 247, 74, 43)];
@@ -107,7 +96,7 @@ class GlobalWidget {
       shaderCallback: (bounds) => LinearGradient(
         colors: cores ?? [Color(0xFF667eea), Color(0xFF764ba2)],
       ).createShader(bounds),
-      child: Text(
+      child: SelectableText(
         texto,
         style: TextStyle(
           fontSize: tamanhoFonte,
@@ -139,6 +128,40 @@ class GlobalWidget {
         size: 24,
       ),
     );
+  }
+
+  static Widget imagemCard ({required PokemonModel pokemon, double tamanho = 80, required BoxShape formatoMoldura}){
+    return Container(
+      width: tamanho,
+      height: tamanho,
+      decoration: BoxDecoration(
+        shape: formatoMoldura,
+        border: Border.all(color: pokeTypeColor(tipo: pokemon.pokeType).first, width: 3),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha:0.15),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Image.network(
+        pokemon.pokeUrlImagem,
+        fit: BoxFit.scaleDown,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: tamanho,
+            height: tamanho,
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.image_not_supported,
+              size: 20,
+              color: (Colors.grey.shade700),
+            ),
+          );
+        },
+      ),
+    );    
   }
 
 

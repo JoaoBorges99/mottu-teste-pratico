@@ -56,17 +56,18 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
                   ),
                 ),
                 SizedBox(width: 10,),
-                GlobalWidget.botaoFiltroListagem(
-                  icon: Icons.grid_view, 
-                  isSelected: true, 
-                  onTap: (){},
-                ),
-                SizedBox(width: 10,),
-                GlobalWidget.botaoFiltroListagem(
-                  icon: Icons.list, 
-                  isSelected: false, 
-                  onTap: (){},
-                ),
+                Observer(
+                  builder: (_) => SegmentedButton(
+                    segments: [
+                      ButtonSegment(icon: Icon(Icons.grid_view), value: true, label: Text('Grid')),
+                      ButtonSegment(icon: Icon(Icons.list), value: false, label: Text('Lista')),
+                    ], 
+                    selected: {controller.gridView,},
+                    onSelectionChanged: (Set<bool> newSelection) {
+                      controller.mudarVisualizacao();
+                    },
+                  ),
+                )
               ],
             ),
           ),
@@ -74,19 +75,27 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
           // Listagem de itens buscadois
           Expanded(
             child: Observer(
-              builder: (_) => GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 2 / 0.9,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,                  
+              builder: (_) => Visibility(
+                visible: controller.gridView,
+                replacement: ListView.builder(
+                  itemCount: controller.listPokemon.length,
+                  itemBuilder: (context, index) {
+                    var pokemon = controller.listPokemon[index];
+                    return GlobalWidget.cardPokeList(pokemon: pokemon, onTap: (){});
+                  },
                 ),
-                scrollDirection: Axis.vertical,
-                itemCount: controller.listPokemon.length,
-                itemBuilder: (context, index) {
-                  var pokemon = controller.listPokemon[index];
-                  return GlobalWidget.cardPokeGrid(pokemon: pokemon);
-                },
+                child: GridView.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 6,
+                    childAspectRatio: 2 / 2,                 
+                  ),
+                  scrollDirection: Axis.vertical,
+                  itemCount: controller.listPokemon.length,
+                  itemBuilder: (context, index) {
+                    var pokemon = controller.listPokemon[index];
+                    return GlobalWidget.cardPokeGrid(pokemon: pokemon, onTap: (){});
+                  },
+                ),
               ),
             ),
           )
