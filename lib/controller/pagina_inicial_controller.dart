@@ -11,10 +11,22 @@ abstract class PaginaInicialControllerBase with Store{
   List<PokemonModel> listPokemon = [];
 
   Future<void> getPokeList () async {
-    Map dados = await Request.getRequest(
-      url: "pokemon?offset=0&limit=20",
-    );
-    print(dados['results']);
+    try{
+      Map dados = await Request.getRequest(
+        url: "pokemon?offset=0&limit=20",
+      );
+      for(Map<String, dynamic> pokemon in dados['results']){
+        Map<String,dynamic> pokeinfo = await Request.getRequest(
+          url: "pokemon/${pokemon['name']}",
+        );
+        pokeinfo.addAll({'name' : pokemon['name']});
+        listPokemon.add(PokemonModel.fromJson(pokeinfo));
+      }      
+    }catch(e){
+      print("Erro ao buscar lista de pokemons: $e");
+      listPokemon = [];
+    }
+
   }
 
 }

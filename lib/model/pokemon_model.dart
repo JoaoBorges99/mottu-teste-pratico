@@ -7,6 +7,7 @@ abstract class PokemonModelBase with Store{
 
   late int pokeId;
   late String pokeName;
+  late String pokeType;
   late String pokeUrlImagem;
   late int pokePeso;
   late int pokeAltura;
@@ -17,6 +18,7 @@ abstract class PokemonModelBase with Store{
   PokemonModelBase({
     required this.pokeId,
     required this.pokeName,
+    required this.pokeType,
     required this.pokeUrlImagem,
     required this.pokePeso,
     required this.pokeAltura,
@@ -26,6 +28,15 @@ abstract class PokemonModelBase with Store{
   @action
   void addRemoveFavorito (){
     favorito = !favorito;
+  }
+
+  PokemonModelBase.fromJson(Map<String, dynamic> json) {
+    pokeId = json['id'] ?? 0;
+    pokeName = json['name'];
+    pokeType = json['types'][0]['type']['name'] ?? 'não informado';
+    pokeUrlImagem = json['sprites']['other']['official-artwork']['front_default'] ?? '';
+    pokePeso = json['weight'] ?? 0;
+    pokeAltura = json['height'] ?? 0;
   }
 
 }

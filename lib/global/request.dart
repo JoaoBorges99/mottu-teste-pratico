@@ -6,7 +6,7 @@ class Request {
 
   static String baseUrl = "https://pokeapi.co/api/v2/";
 
-  static Future<Map> getRequest({required String url}) async {
+  static Future<Map<String,dynamic>> getRequest({required String url}) async {
     try{
       final response = Uri.parse(baseUrl + url);
       final result = await http.get(response);
