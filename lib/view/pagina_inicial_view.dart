@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mottu_teste_pratico/controller/pagina_inicial_controller.dart';
 import 'package:mottu_teste_pratico/global/global_widgets.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mottu_teste_pratico/view/pagina_poke_detalhes.dart';
 
 class PaginaInicialView extends StatefulWidget {
   const PaginaInicialView({super.key});
@@ -77,24 +78,51 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
             child: Observer(
               builder: (_) => Visibility(
                 visible: controller.gridView,
-                replacement: ListView.builder(
-                  itemCount: controller.listPokemon.length,
-                  itemBuilder: (context, index) {
-                    var pokemon = controller.listPokemon[index];
-                    return GlobalWidget.cardPokeList(pokemon: pokemon, onTap: (){});
-                  },
-                ),
-                child: GridView.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 6,
-                    childAspectRatio: 2 / 2,                 
+                // LISTA
+                replacement: Observer(
+                  builder: (_) => ListView.builder(
+                    itemCount: controller.listPokemon.length,
+                    itemBuilder: (context, index) {
+                      var pokemon = controller.listPokemon[index];
+                      return GlobalWidget.cardPokeList(
+                        pokemon: pokemon, 
+                        onTap: (){
+                          Navigator.push(
+                            context, 
+                            MaterialPageRoute(
+                              builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
-                  scrollDirection: Axis.vertical,
-                  itemCount: controller.listPokemon.length,
-                  itemBuilder: (context, index) {
-                    var pokemon = controller.listPokemon[index];
-                    return GlobalWidget.cardPokeGrid(pokemon: pokemon, onTap: (){});
-                  },
+                ),
+
+                // GRID
+                child: Observer(
+                  builder: (_) => GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 6,
+                      childAspectRatio: 2 / 2,                 
+                    ),
+                    scrollDirection: Axis.vertical,
+                    itemCount: controller.listPokemon.length,
+                    itemBuilder: (context, index) {
+                      var pokemon = controller.listPokemon[index];
+                      return GlobalWidget.cardPokeGrid(
+                        pokemon: pokemon, 
+                        onTap: (){
+                          Navigator.push(
+                            context, 
+                            MaterialPageRoute(
+                              builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

@@ -61,9 +61,17 @@ class GlobalWidget {
               
               const SizedBox(width: 16),
       
-              tituloDescricao(
-                texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
-                cores: pokeTypeColor(tipo: pokemon.pokeType),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
+                children: [
+                  tituloDescricao(
+                    texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
+                    cores: pokeTypeColor(tipo: pokemon.pokeType),
+                    tamanhoFonte: 18
+                  ),
+                  GlobalWidget.pokeType(tipo: pokemon.pokeType,),                  
+                ],
               ),
             ],
           ),
@@ -78,7 +86,6 @@ class GlobalWidget {
       case 'fire' : return [Color.fromARGB(255, 235, 22, 22), Color.fromARGB(255, 247, 74, 43)];
       case 'water' : return [Color.fromARGB(255, 113, 139, 255), Color.fromARGB(255, 134, 152, 255)];
       case 'bug' : return [Color(0xFF76A866), Color(0xFF8BD674)];
-      case 'normal' : return [Color(0xFFBF9762), Color(0xFFD1C17D)];
       case 'poison' : return [Color(0xFFAD61AE), Color(0xFFB97FC9)];
       case 'electric' : return [Color(0xFFEED535), Color(0xFFF7D02C)];
       case 'ground' : return [Color(0xFFF78551), Color(0xFFF7DE3F)];
@@ -89,6 +96,49 @@ class GlobalWidget {
       case 'ghost' : return [Color(0xFF8571BE), Color(0xFF7B62A3)];
       default: return [Colors.grey.shade400, Colors.grey.shade200];
     }
+  }
+
+  static IconData pokeTypeIcon ({required String tipo}){
+    switch(tipo.toLowerCase()){
+      case 'grass' : return Icons.grass;
+      case 'fire' : return Icons.local_fire_department;
+      case 'water' : return Icons.water_drop_rounded;
+      case 'bug' : return Icons.bug_report;
+      case 'poison' : return Icons.coronavirus;
+      case 'psychic' : return Icons.psychology;
+      case 'electric' : return Icons.electric_bolt;
+      case 'fairy' : return Icons.auto_awesome;
+      case 'fighting' : return Icons.sports_mma;
+      case 'rock' : return Icons.terrain;
+      default : return Icons.circle_outlined;
+    }
+  }
+
+
+  static Widget pokeType ({required String tipo}){
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: pokeTypeColor(tipo: tipo).first.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: pokeTypeColor(tipo: tipo).first, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(pokeTypeIcon(tipo: tipo), color: pokeTypeColor(tipo: tipo).first, size: 16),
+          SizedBox(width: 4),
+          Text(
+            tipo[0].toUpperCase() + tipo.substring(1).toLowerCase(),
+            style: TextStyle(
+              color: pokeTypeColor(tipo: tipo).first,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+
   }
 
   static Widget tituloDescricao ({required String texto, double tamanhoFonte = 15, List<Color>? cores }){
@@ -164,5 +214,30 @@ class GlobalWidget {
     );    
   }
 
+
+  static Widget detalhesGeral ({required String titulo, required String valor}){
+    return Padding(
+      padding: const EdgeInsets.all(10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          Text(
+            titulo,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            valor,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
 }

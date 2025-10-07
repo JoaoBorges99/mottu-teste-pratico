@@ -30,6 +30,14 @@ abstract class PokemonModelBase with Store{
     favorito = !favorito;
   }
 
+  double get pokePesokilos {
+    return pokePeso * 0.453592;
+  }
+
+  double get pokeAlturaCM {
+    return pokeAltura * 30.48;
+  }
+
   PokemonModelBase.fromJson(Map<String, dynamic> json) {
     pokeId = json['id'] ?? 0;
     pokeName = json['name'];
