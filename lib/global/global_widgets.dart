@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mottu_teste_pratico/model/pokemon_habilidade_model.dart';
 import 'package:mottu_teste_pratico/model/pokemon_model.dart';
 
 class GlobalWidget {
@@ -219,7 +220,7 @@ class GlobalWidget {
     return Padding(
       padding: const EdgeInsets.all(10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             titulo,
@@ -236,6 +237,52 @@ class GlobalWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+
+  static Widget cardHabilidade ({required PokemonHabilidadeModel habilidade, required String pokemonTipo}) {
+    return Container(
+      margin: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        border: Border.all(color: pokeTypeColor(tipo: pokemonTipo)[0]),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      constraints: BoxConstraints(
+        minWidth: double.infinity,
+        maxWidth: double.infinity,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            tituloDescricao(
+              texto: habilidade.habilidadeNome.toUpperCase(),
+              cores: pokeTypeColor(tipo: pokemonTipo),
+            ),
+            const SizedBox(height: 4),
+            
+            // Efeito
+            Text(
+              'EFEITO',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              habilidade.habilidadeEfeito,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

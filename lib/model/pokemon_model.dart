@@ -11,6 +11,7 @@ abstract class PokemonModelBase with Store{
   late String pokeUrlImagem;
   late int pokePeso;
   late int pokeAltura;
+  late List<Map<String,dynamic>> pokeHabilidades = [];
   
   @observable
   bool favorito = false;
@@ -22,6 +23,7 @@ abstract class PokemonModelBase with Store{
     required this.pokeUrlImagem,
     required this.pokePeso,
     required this.pokeAltura,
+    required this.pokeHabilidades,
     this.favorito = false,
   });
 
@@ -45,6 +47,9 @@ abstract class PokemonModelBase with Store{
     pokeUrlImagem = json['sprites']['other']['official-artwork']['front_default'] ?? '';
     pokePeso = json['weight'] ?? 0;
     pokeAltura = json['height'] ?? 0;
+    pokeHabilidades = json['abilities'] != null
+        ? List<Map<String, dynamic>>.from(json['abilities'])
+        : [];
   }
 
 }
