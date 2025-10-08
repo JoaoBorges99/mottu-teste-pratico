@@ -92,20 +92,40 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
                     // LISTA
                     replacement: Observer(
                       builder: (_) => ListView.builder(
-                        itemCount: controller.listaPokemonFiltrada.length,
+                        itemCount: controller.listaPokemonFiltrada.length + 1,
                         itemBuilder: (context, index) {
-                          var pokemon = controller.listaPokemonFiltrada[index];
-                          return GlobalWidget.cardPokeList(
-                            pokemon: pokemon, 
-                            onTap: (){
-                              Navigator.push(
-                                context, 
-                                MaterialPageRoute(
-                                  builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                          if (index < controller.listaPokemonFiltrada.length){
+                            var pokemon = controller.listaPokemonFiltrada[index];
+                            return GlobalWidget.cardPokeList(
+                              pokemon: pokemon, 
+                              onTap: (){
+                                Navigator.push(
+                                  context, 
+                                  MaterialPageRoute(
+                                    builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                                  ),
+                                );
+                              },
+                            );                            
+                          }
+ 
+                          if (controller.addMaisPoke) {
+                            return Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Observer(
+                                builder: (_) => ElevatedButton.icon(
+                                  onPressed: controller.loadingMorePoke ? null : () async {await controller.getMorePoke();},
+                                  icon: const Icon(Icons.download),
+                                  label: Text(controller.loadingMorePoke ? 'Carregando...' : 'Carregar mais'),
                                 ),
-                              );
-                            },
-                          );
+                              ),
+                            );
+                          } else {
+                            return const Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Center(child: Text('Não há mais itens')),
+                            );
+                          }                          
                         },
                       ),
                     ),
