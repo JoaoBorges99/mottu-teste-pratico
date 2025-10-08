@@ -15,8 +15,8 @@ class GlobalWidget {
             child: Observer(
               builder: (_) => IconButton(
                 onPressed: () => pokemon.addRemoveFavorito(),
-                icon: Icon(pokemon.favorito ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined),
-                color: Colors.blue,
+                icon: Icon(pokemon.favorito ? Icons.favorite : Icons.favorite_border),
+                color: Colors.red,
               ),
             ),
           ),
