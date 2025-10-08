@@ -84,6 +84,12 @@ abstract class PaginaInicialControllerBase with Store{
         Map<String,dynamic> pokeinfo = await Request.getRequest(
           url: "pokemon/${pokemon['name']}",
         );
+        for (PokemonModel item in listPokemon){
+          if(item.pokeId == pokeinfo['id']){
+            return;
+          }
+        }
+        
         pokeinfo.addAll({'name' : pokemon['name']});
         listPokemon.add(PokemonModel.fromJson(pokeinfo));
       }       
