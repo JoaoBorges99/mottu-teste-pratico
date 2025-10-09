@@ -97,35 +97,43 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
                           if (index < controller.listaPokemonFiltrada.length){
                             var pokemon = controller.listaPokemonFiltrada[index];
                             return GlobalWidget.cardPokeList(
-                              pokemon: pokemon, 
+                              pokemon: pokemon,
+                              context: context,
                               onTap: (){
                                 Navigator.push(
                                   context, 
                                   MaterialPageRoute(
-                                    builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                                    builder: (context) => PaginaPokeDetalhes(
+                                      pokemon: pokemon, 
+                                      pokeRelacionados: controller.listPokemon.toList(),
+                                    ),
                                   ),
                                 );
                               },
                             );                            
                           }
- 
-                          if (controller.addMaisPoke) {
-                            return Padding(
-                              padding: const EdgeInsets.all(16.0),
-                              child: Observer(
-                                builder: (_) => ElevatedButton.icon(
-                                  onPressed: controller.loadingMorePoke ? null : () async {await controller.getMorePoke();},
-                                  icon: const Icon(Icons.download),
-                                  label: Text(controller.loadingMorePoke ? 'Carregando...' : 'Carregar mais'),
+
+                          if(controller.textoPesquisaPoke.isEmpty){
+                            if (controller.addMaisPoke) {
+                              return Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Observer(
+                                  builder: (_) => ElevatedButton.icon(
+                                    onPressed: controller.loadingMorePoke ? null : () async {await controller.getMorePoke();},
+                                    icon: const Icon(Icons.download),
+                                    label: Text(controller.loadingMorePoke ? 'Carregando...' : 'Carregar mais'),
+                                  ),
                                 ),
-                              ),
-                            );
-                          } else {
-                            return const Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: Center(child: Text('Não há mais itens')),
-                            );
-                          }                          
+                              );
+                            } else {
+                              return const Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: Center(child: Text('Não há mais itens')),
+                              );
+                            }                          
+                          }else{
+                            return const SizedBox.shrink();
+                          }
                         },
                       ),
                     ),
@@ -147,7 +155,10 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
                               Navigator.push(
                                 context, 
                                 MaterialPageRoute(
-                                  builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                                  builder: (context) => PaginaPokeDetalhes(
+                                    pokemon: pokemon, 
+                                    pokeRelacionados: controller.listPokemon.toList(),
+                                  ),
                                 ),
                               );
                             },

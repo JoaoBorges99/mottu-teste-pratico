@@ -12,6 +12,9 @@ abstract class PaginaDetalhesControllerBase with Store {
   List<PokemonHabilidadeModel> listPokeHabilidade = [];
 
   @observable
+  List<PokemonModel> pokeRelacionados = [];
+
+  @observable
   bool loadingPaginaDetalhes = false;
 
   @action
@@ -32,4 +35,11 @@ abstract class PaginaDetalhesControllerBase with Store {
       loadingPaginaDetalhes = false;
     }
   }
+
+  void getPokeRelacionados({required List<PokemonModel> pokemonList, required String tipo}){
+    pokeRelacionados = [];
+    pokeRelacionados.addAll(pokemonList.where((element) => element.pokeType == tipo,));
+  }
+
+
 }

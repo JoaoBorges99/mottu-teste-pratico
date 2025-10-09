@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mottu_teste_pratico/model/pokemon_habilidade_model.dart';
 import 'package:mottu_teste_pratico/model/pokemon_model.dart';
+import 'package:mottu_teste_pratico/view/pagina_poke_detalhes.dart';
 
 class GlobalWidget {
 
@@ -35,7 +36,7 @@ class GlobalWidget {
     );
   }
 
-  static Widget cardPokeList ({required PokemonModel pokemon, required VoidCallback onTap}) {
+  static Widget cardPokeList ({required PokemonModel pokemon, required VoidCallback onTap, required BuildContext context}) {
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -71,7 +72,7 @@ class GlobalWidget {
                     cores: pokeTypeColor(tipo: pokemon.pokeType),
                     tamanhoFonte: 18
                   ),
-                  GlobalWidget.pokeType(tipo: pokemon.pokeType,),                  
+                  GlobalWidget.pokeType(pokemonSelecionado: pokemon, context: context,),                  
                 ],
               ),
             ],
@@ -116,27 +117,67 @@ class GlobalWidget {
   }
 
 
-  static Widget pokeType ({required String tipo}){
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: pokeTypeColor(tipo: tipo).first.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: pokeTypeColor(tipo: tipo).first, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(pokeTypeIcon(tipo: tipo), color: pokeTypeColor(tipo: tipo).first, size: 16),
-          SizedBox(width: 4),
-          Text(
-            tipo[0].toUpperCase() + tipo.substring(1).toLowerCase(),
-            style: TextStyle(
-              color: pokeTypeColor(tipo: tipo).first,
-              fontWeight: FontWeight.bold,
+  static Widget pokeType ({required PokemonModel pokemonSelecionado, required BuildContext context, List<PokemonModel>? pokeRelacionados}){
+    String tipo = pokemonSelecionado.pokeType;
+    return InkWell(
+      onTap: pokeRelacionados != null ?
+      () async {
+        List<PokemonModel> list = pokeRelacionados.where((element) => element.pokeId != pokemonSelecionado.pokeId).toList();
+        await showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: const Text('Relacionados'),
+              content: SizedBox(
+                width: 500,
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: list.length,
+                  itemBuilder: (context, index) {
+                    return cardPokeList(
+                      pokemon: list[index], 
+                      context: context,
+                      onTap: (){
+                        Navigator.push(
+                          context, 
+                          MaterialPageRoute(
+                            builder: (context) => PaginaPokeDetalhes(
+                              pokemon: list[index], 
+                              pokeRelacionados: list,
+                            ),
+                          ),
+                        );
+                      }, 
+                    );
+                  },
+                ),
+              ),
+            );
+          }, 
+        );
+      }
+      : null,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: pokeTypeColor(tipo: tipo).first.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: pokeTypeColor(tipo: tipo).first, width: 1),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(pokeTypeIcon(tipo: tipo), color: pokeTypeColor(tipo: tipo).first, size: 16),
+            SizedBox(width: 4),
+            Text(
+              tipo[0].toUpperCase() + tipo.substring(1).toLowerCase(),
+              style: TextStyle(
+                color: pokeTypeColor(tipo: tipo).first,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 
