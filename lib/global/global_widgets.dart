@@ -39,45 +39,36 @@ class GlobalWidget {
   }
 
   static Widget cardPokeList ({required PokemonModel pokemon, required VoidCallback onTap, required BuildContext context}) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.1),
-              spreadRadius: 1,
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Card(   
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                ClipOval(
+                  child: imagemCard(pokemon: pokemon, tamanho: 75, formatoMoldura: BoxShape.circle),
+                ),
+                
+                const SizedBox(width: 16),
+        
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 10,
+                  children: [
+                    tituloDescricao(
+                      texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
+                      cores: pokeTypeColor(tipo: pokemon.pokeType),
+                      tamanhoFonte: 18
+                    ),
+                    GlobalWidget.pokeType(pokemonSelecionado: pokemon, context: context,),                  
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),      
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              ClipOval(
-                child: imagemCard(pokemon: pokemon, tamanho: 75, formatoMoldura: BoxShape.circle),
-              ),
-              
-              const SizedBox(width: 16),
-      
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 10,
-                children: [
-                  tituloDescricao(
-                    texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
-                    cores: pokeTypeColor(tipo: pokemon.pokeType),
-                    tamanhoFonte: 18
-                  ),
-                  GlobalWidget.pokeType(pokemonSelecionado: pokemon, context: context,),                  
-                ],
-              ),
-            ],
           ),
         ),
       ),

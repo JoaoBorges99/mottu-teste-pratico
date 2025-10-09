@@ -1,5 +1,5 @@
 name: mottu_teste_pratico
-description: "A new Flutter project."
+description: "Aplicação para processo seletivo da Mottu, uma Pokédex usando a poke.api"
 
 publish_to: 'none'
 version: 1.0.0+1
