@@ -140,30 +140,29 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
           
                     // GRID
                     child: Observer(
-                      builder: (_) => GridView.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 6,
-                          childAspectRatio: 2 / 2,                 
-                        ),
+                      builder: (_) => SingleChildScrollView(
                         scrollDirection: Axis.vertical,
-                        itemCount: controller.listaPokemonFiltrada.length,
-                        itemBuilder: (context, index) {
-                          var pokemon = controller.listaPokemonFiltrada[index];
-                          return GlobalWidget.cardPokeGrid(
-                            pokemon: pokemon, 
-                            onTap: (){
-                              Navigator.push(
-                                context, 
-                                MaterialPageRoute(
-                                  builder: (context) => PaginaPokeDetalhes(
-                                    pokemon: pokemon, 
-                                    pokeRelacionados: controller.listPokemon.toList(),
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          direction: Axis.horizontal,
+                          children: controller.listaPokemonFiltrada.map((pokemon){
+                            return GlobalWidget.cardPokeGrid(
+                              pokemon: pokemon, 
+                              onTap: (){
+                                Navigator.push(
+                                  context, 
+                                  MaterialPageRoute(
+                                    builder: (context) => PaginaPokeDetalhes(
+                                      pokemon: pokemon, 
+                                      pokeRelacionados: controller.listPokemon.toList(),
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
-                          );
-                        },
+                                );
+                              },
+                            ); 
+                          }).toList(),
+                        ),
                       ),
                     ),
                   ),

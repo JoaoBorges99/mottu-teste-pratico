@@ -9,7 +9,9 @@ class GlobalWidget {
   static Widget cardPokeGrid ({required PokemonModel pokemon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
-      child: Card(
+      child: SizedBox(
+        width: 150,
+        height: 150,
         child: GridTile(
           header: Container(
             padding: EdgeInsets.all(8),
