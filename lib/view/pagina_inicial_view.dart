@@ -31,103 +31,136 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
         ),
         centerTitle: true,
       ),
-      body: Column(
-        children: [
-          // Cabeçalho com o campo de busca e mudança de visualização
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Buscar Pokémon...',
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: Colors.white,
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.red, width: 0.5),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Colors.blue, width: 2),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10,),
-                Observer(
-                  builder: (_) => SegmentedButton(
-                    segments: [
-                      ButtonSegment(icon: Icon(Icons.grid_view), value: true, label: Text('Grid')),
-                      ButtonSegment(icon: Icon(Icons.list), value: false, label: Text('Lista')),
-                    ], 
-                    selected: {controller.gridView,},
-                    onSelectionChanged: (Set<bool> newSelection) {
-                      controller.mudarVisualizacao();
-                    },
-                  ),
-                )
-              ],
-            ),
+      body: Observer(
+        builder: (_) => Visibility(
+          visible: !controller.loadingPaginaInicia,
+          replacement: Center(
+            child: CircularProgressIndicator(),
           ),
-        
-          // Listagem de itens buscadois
-          Expanded(
-            child: Observer(
-              builder: (_) => Visibility(
-                visible: controller.gridView,
-                // LISTA
-                replacement: Observer(
-                  builder: (_) => ListView.builder(
-                    itemCount: controller.listPokemon.length,
-                    itemBuilder: (context, index) {
-                      var pokemon = controller.listPokemon[index];
-                      return GlobalWidget.cardPokeList(
-                        pokemon: pokemon, 
-                        onTap: (){
-                          Navigator.push(
-                            context, 
-                            MaterialPageRoute(
-                              builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
-                            ),
-                          );
+          child: Column(
+            children: [
+              // Cabeçalho com o campo de busca e mudança de visualização
+              
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        initialValue: controller.textoPesquisaPoke,
+                        onChanged: (value) {
+                          controller.textoPesquisaPoke = value;
                         },
-                      );
-                    },
-                  ),
-                ),
-
-                // GRID
-                child: Observer(
-                  builder: (_) => GridView.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 6,
-                      childAspectRatio: 2 / 2,                 
+                        decoration: InputDecoration(
+                          hintText: 'Buscar Pokémon...',
+                          prefixIcon: const Icon(Icons.search),
+                          filled: true,
+                          fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.red, width: 0.5),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Colors.blue, width: 2),
+                          ),
+                        ),
+                      ),
                     ),
-                    scrollDirection: Axis.vertical,
-                    itemCount: controller.listPokemon.length,
-                    itemBuilder: (context, index) {
-                      var pokemon = controller.listPokemon[index];
-                      return GlobalWidget.cardPokeGrid(
-                        pokemon: pokemon, 
-                        onTap: (){
-                          Navigator.push(
-                            context, 
-                            MaterialPageRoute(
-                              builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
-                            ),
-                          );
+                    SizedBox(width: 10,),
+                    Observer(
+                      builder: (_) => SegmentedButton(
+                        segments: [
+                          ButtonSegment(icon: Icon(Icons.grid_view), value: true, label: Text('Grid')),
+                          ButtonSegment(icon: Icon(Icons.list), value: false, label: Text('Lista')),
+                        ], 
+                        selected: {controller.gridView,},
+                        onSelectionChanged: (Set<bool> newSelection) {
+                          controller.mudarVisualizacao();
                         },
-                      );
-                    },
-                  ),
+                      ),
+                    )
+                  ],
                 ),
               ),
-            ),
-          )
-        ],
+            
+              // Listagem de itens buscadois
+              Expanded(
+                child: Observer(
+                  builder: (_) => Visibility(
+                    visible: controller.gridView,
+                    // LISTA
+                    replacement: Observer(
+                      builder: (_) => ListView.builder(
+                        itemCount: controller.listaPokemonFiltrada.length + 1,
+                        itemBuilder: (context, index) {
+                          if (index < controller.listaPokemonFiltrada.length){
+                            var pokemon = controller.listaPokemonFiltrada[index];
+                            return GlobalWidget.cardPokeList(
+                              pokemon: pokemon, 
+                              onTap: (){
+                                Navigator.push(
+                                  context, 
+                                  MaterialPageRoute(
+                                    builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                                  ),
+                                );
+                              },
+                            );                            
+                          }
+ 
+                          if (controller.addMaisPoke) {
+                            return Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Observer(
+                                builder: (_) => ElevatedButton.icon(
+                                  onPressed: controller.loadingMorePoke ? null : () async {await controller.getMorePoke();},
+                                  icon: const Icon(Icons.download),
+                                  label: Text(controller.loadingMorePoke ? 'Carregando...' : 'Carregar mais'),
+                                ),
+                              ),
+                            );
+                          } else {
+                            return const Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Center(child: Text('Não há mais itens')),
+                            );
+                          }                          
+                        },
+                      ),
+                    ),
+          
+                    // GRID
+                    child: Observer(
+                      builder: (_) => GridView.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 6,
+                          childAspectRatio: 2 / 2,                 
+                        ),
+                        scrollDirection: Axis.vertical,
+                        itemCount: controller.listaPokemonFiltrada.length,
+                        itemBuilder: (context, index) {
+                          var pokemon = controller.listaPokemonFiltrada[index];
+                          return GlobalWidget.cardPokeGrid(
+                            pokemon: pokemon, 
+                            onTap: (){
+                              Navigator.push(
+                                context, 
+                                MaterialPageRoute(
+                                  builder: (context) => PaginaPokeDetalhes(pokemon: pokemon),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            ],
+          ),
+        ),
       )
     );
   }

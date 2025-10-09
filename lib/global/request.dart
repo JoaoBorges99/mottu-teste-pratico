@@ -6,9 +6,16 @@ class Request {
 
   static String baseUrl = "https://pokeapi.co/api/v2/";
 
-  static Future<Map<String,dynamic>> getRequest({required String url}) async {
+  static Future<Map<String,dynamic>> getRequest({required String url, String? novaUrlCompleta}) async {
     try{
-      final response = Uri.parse(baseUrl + url);
+      Uri response = Uri();
+
+      if(novaUrlCompleta != null){
+        response = Uri.parse(novaUrlCompleta);  
+      }else{
+        response = Uri.parse(baseUrl + url);
+      }
+      
       final result = await http.get(response);
       if (result.statusCode == 200) {
         return json.decode(result.body);
