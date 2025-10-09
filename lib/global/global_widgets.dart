@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mottu_teste_pratico/model/pokemon_habilidade_model.dart';
 import 'package:mottu_teste_pratico/model/pokemon_model.dart';
+import 'package:mottu_teste_pratico/view/pagina_poke_detalhes.dart';
 
 class GlobalWidget {
 
   static Widget cardPokeGrid ({required PokemonModel pokemon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
-      child: Card(
+      child: SizedBox(
+        width: 150,
+        height: 150,
         child: GridTile(
           header: Container(
             padding: EdgeInsets.all(8),
@@ -35,46 +38,37 @@ class GlobalWidget {
     );
   }
 
-  static Widget cardPokeList ({required PokemonModel pokemon, required VoidCallback onTap}) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.1),
-              spreadRadius: 1,
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+  static Widget cardPokeList ({required PokemonModel pokemon, required VoidCallback onTap, required BuildContext context}) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Card(   
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                ClipOval(
+                  child: imagemCard(pokemon: pokemon, tamanho: 75, formatoMoldura: BoxShape.circle),
+                ),
+                
+                const SizedBox(width: 16),
+        
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 10,
+                  children: [
+                    tituloDescricao(
+                      texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
+                      cores: pokeTypeColor(tipo: pokemon.pokeType),
+                      tamanhoFonte: 18
+                    ),
+                    GlobalWidget.pokeType(pokemonSelecionado: pokemon, context: context,),                  
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),      
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              ClipOval(
-                child: imagemCard(pokemon: pokemon, tamanho: 75, formatoMoldura: BoxShape.circle),
-              ),
-              
-              const SizedBox(width: 16),
-      
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 10,
-                children: [
-                  tituloDescricao(
-                    texto:'#${pokemon.pokeId} - ${pokemon.pokeName}',
-                    cores: pokeTypeColor(tipo: pokemon.pokeType),
-                    tamanhoFonte: 18
-                  ),
-                  GlobalWidget.pokeType(tipo: pokemon.pokeType,),                  
-                ],
-              ),
-            ],
           ),
         ),
       ),
@@ -116,27 +110,67 @@ class GlobalWidget {
   }
 
 
-  static Widget pokeType ({required String tipo}){
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: pokeTypeColor(tipo: tipo).first.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: pokeTypeColor(tipo: tipo).first, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(pokeTypeIcon(tipo: tipo), color: pokeTypeColor(tipo: tipo).first, size: 16),
-          SizedBox(width: 4),
-          Text(
-            tipo[0].toUpperCase() + tipo.substring(1).toLowerCase(),
-            style: TextStyle(
-              color: pokeTypeColor(tipo: tipo).first,
-              fontWeight: FontWeight.bold,
+  static Widget pokeType ({required PokemonModel pokemonSelecionado, required BuildContext context, List<PokemonModel>? pokeRelacionados}){
+    String tipo = pokemonSelecionado.pokeType;
+    return InkWell(
+      onTap: pokeRelacionados != null ?
+      () async {
+        List<PokemonModel> list = pokeRelacionados.where((element) => element.pokeId != pokemonSelecionado.pokeId).toList();
+        await showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: const Text('Relacionados'),
+              content: SizedBox(
+                width: 500,
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: list.length,
+                  itemBuilder: (context, index) {
+                    return cardPokeList(
+                      pokemon: list[index], 
+                      context: context,
+                      onTap: (){
+                        Navigator.push(
+                          context, 
+                          MaterialPageRoute(
+                            builder: (context) => PaginaPokeDetalhes(
+                              pokemon: list[index], 
+                              pokeRelacionados: list,
+                            ),
+                          ),
+                        );
+                      }, 
+                    );
+                  },
+                ),
+              ),
+            );
+          }, 
+        );
+      }
+      : null,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: pokeTypeColor(tipo: tipo).first.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: pokeTypeColor(tipo: tipo).first, width: 1),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(pokeTypeIcon(tipo: tipo), color: pokeTypeColor(tipo: tipo).first, size: 16),
+            SizedBox(width: 4),
+            Text(
+              tipo[0].toUpperCase() + tipo.substring(1).toLowerCase(),
+              style: TextStyle(
+                color: pokeTypeColor(tipo: tipo).first,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 

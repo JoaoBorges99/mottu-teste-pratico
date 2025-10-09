@@ -6,7 +6,8 @@ import 'package:mottu_teste_pratico/model/pokemon_model.dart';
 
 class PaginaPokeDetalhes extends StatefulWidget {
   final PokemonModel pokemon;
-  const PaginaPokeDetalhes({super.key, required this.pokemon});
+  final List<PokemonModel> pokeRelacionados;
+  const PaginaPokeDetalhes({super.key, required this.pokemon, required this.pokeRelacionados});
 
   @override
   State<PaginaPokeDetalhes> createState() => _PaginaPokeDetalhesState();
@@ -19,6 +20,7 @@ class _PaginaPokeDetalhesState extends State<PaginaPokeDetalhes> {
   @override
   void initState() {
     controllerDetalhes.getPokeHabilidade(pokemon: widget.pokemon);
+    controllerDetalhes.getPokeRelacionados(tipo: widget.pokemon.pokeType, pokemonList: widget.pokeRelacionados);
     super.initState();
   }
   @override
@@ -73,7 +75,11 @@ class _PaginaPokeDetalhesState extends State<PaginaPokeDetalhes> {
                         
                         const SizedBox(height: 8),              
                 
-                        GlobalWidget.pokeType(tipo: widget.pokemon.pokeType,),
+                        GlobalWidget.pokeType(
+                          pokemonSelecionado: widget.pokemon,
+                          pokeRelacionados: controllerDetalhes.pokeRelacionados,
+                          context: context,
+                        ),
                       ],
                     ),
                 
