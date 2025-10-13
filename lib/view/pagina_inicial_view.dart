@@ -142,26 +142,52 @@ class _PaginaInicialViewState extends State<PaginaInicialView> {
                     child: Observer(
                       builder: (_) => SingleChildScrollView(
                         scrollDirection: Axis.vertical,
-                        child: Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          direction: Axis.horizontal,
-                          children: controller.listaPokemonFiltrada.map((pokemon){
-                            return GlobalWidget.cardPokeGrid(
-                              pokemon: pokemon, 
-                              onTap: (){
-                                Navigator.push(
-                                  context, 
-                                  MaterialPageRoute(
-                                    builder: (context) => PaginaPokeDetalhes(
-                                      pokemon: pokemon, 
-                                      pokeRelacionados: controller.listPokemon.toList(),
+                        child: Column(
+                          children: [
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              direction: Axis.horizontal,
+                              children: controller.listaPokemonFiltrada.map((pokemon){
+                                return GlobalWidget.cardPokeGrid(
+                                  pokemon: pokemon, 
+                                  onTap: (){
+                                    Navigator.push(
+                                      context, 
+                                      MaterialPageRoute(
+                                        builder: (context) => PaginaPokeDetalhes(
+                                          pokemon: pokemon, 
+                                          pokeRelacionados: controller.listPokemon.toList(),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ); 
+                              }).toList(),
+                            ),
+
+                            if(controller.textoPesquisaPoke.isEmpty)
+                              if (controller.addMaisPoke) 
+                                Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Observer(
+                                    builder: (_) => ElevatedButton.icon(
+                                      onPressed: controller.loadingMorePoke ? null : () async {await controller.getMorePoke();},
+                                      icon: const Icon(Icons.download),
+                                      label: Text(controller.loadingMorePoke ? 'Carregando...' : 'Carregar mais'),
                                     ),
                                   ),
-                                );
-                              },
-                            ); 
-                          }).toList(),
+                                )
+                               else 
+                                const Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: Center(child: Text('Não há mais itens')),
+                                )
+                                                      
+                            else
+                              const SizedBox.shrink()
+                                            
+                          ],
                         ),
                       ),
                     ),
